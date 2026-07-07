@@ -1,36 +1,57 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Forkcast
 
-## Getting Started
+**Eat what you bought, waste nothing — an AI kitchen copilot that learns how you actually eat.**
 
-First, run the development server:
+Forkcast tracks your pantry with color-coded freshness, ingests grocery receipts (pasted email or photo), generates meals that fit your remaining macro budget while rescuing whatever expires first, and distills every action you take into an "Eater Profile" that makes the next suggestion smarter.
+
+## Stack
+
+- **Next.js** (App Router, TypeScript) + **Tailwind CSS v4** — mobile-first, designed for a phone in the kitchen
+- **Zustand** — single client store (one source of truth)
+- **IndexedDB** via `idb` — local-first persistence, append-only event log
+- **Anthropic API** (`@anthropic-ai/sdk`) — called only from server-side route handlers; Claude Sonnet for meal generation, Claude Haiku for receipt parsing and profile distillation
+
+## Run it locally
+
+```bash
+npm install
+```
+
+Create `.env.local` in the project root (see `.env.example`):
+
+```
+ANTHROPIC_API_KEY=your_key_here
+```
+
+Get a key at [console.anthropic.com](https://console.anthropic.com/). The key stays on the server — it is never sent to the browser.
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) (best at phone width — try responsive mode at 390px). Tap **Load sample pantry** to demo every screen immediately.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Acceptance checks
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+With the dev server running:
 
-## Learn More
+```bash
+node scripts/acceptance.mjs        # UI + persistence + error-handling checks
+node scripts/acceptance.mjs --ai   # also exercises the AI flows (uses your API key)
+```
 
-To learn more about Next.js, take a look at the following resources:
+## Features
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- **Pantry** — sorted by days-to-expiry with color-coded freshness; every item resolves via **Used it** / **Tossed it** (that two-button pattern builds the waste dataset). AI assigns default shelf lives when you skip the expiry date.
+- **Receipt ingestion** — paste an Instacart/H-E-B/Amazon Fresh email or upload a receipt photo; every parsed row is reviewed and editable before anything is saved.
+- **Macro budget** — a manual "what's left today" card (Cronometer/MyFitnessPal sync planned); cooked meals auto-deduct.
+- **Meal generation** — exactly 3 meals fitting your pantry, budget, selected must-use items, and optimization mode, each with a `whyThisMeal` explanation. One-tap **Rescue mode** cooks everything expiring within 2 days.
+- **Stats** — estimated money saved, items rescued, waste rate, and a 4-week trend.
+- **Eater Profile** — Haiku periodically rewrites a profile of your tastes, effort tolerance, learned real shelf lives, and waste risks from the event log; it is injected into every meal prompt.
+- **Extras** — barcode entry via Open Food Facts, AI weekly digest.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Deploy to Vercel
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Push this repo to GitHub and import it at [vercel.com/new](https://vercel.com/new).
+2. In the import screen (or later under **Project → Settings → Environment Variables**), add `ANTHROPIC_API_KEY` with your key.
+3. Click **Deploy** — no code changes needed. All data stays in each visitor's browser (IndexedDB); the only server calls are the AI routes.
