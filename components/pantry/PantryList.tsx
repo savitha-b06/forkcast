@@ -102,21 +102,18 @@ function ItemRow({
 
   return (
     <li className={`card-soft p-3 ${selected ? "!border-2 !border-fresh bg-fresh/5" : ""}`}>
-      <div className="flex items-start gap-3">
-        <button
-          type="button"
-          onClick={onToggle}
+      <button type="button" onClick={onToggle} className="flex w-full items-start gap-2.5 text-left">
+        <span
           aria-label={selected ? `Deselect ${item.name}` : `Select ${item.name} for cooking`}
-          className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md border-2 ${
+          className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md border-2 text-sm ${
             selected ? "border-fresh bg-fresh text-white" : "border-ink/25 bg-white"
           }`}
         >
           {selected ? "✓" : ""}
-        </button>
-
-        <button type="button" onClick={onToggle} className="min-w-0 flex-1 text-left">
-          <div className="flex items-center gap-2">
-            <span className="truncate text-[15px] font-black">{item.name}</span>
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+            <span className="text-[15px] font-black leading-tight">{item.name}</span>
             <FreshnessBadge daysLeft={days} />
             {item.expirySource === "ai_default" ? (
               <span className="rounded bg-ink/8 px-1 text-[10px] font-bold text-ink/50">est.</span>
@@ -124,8 +121,8 @@ function ItemRow({
             {item.expirySource === "learned" ? (
               <span className="rounded bg-fresh/15 px-1 text-[10px] font-bold text-fresh">learned</span>
             ) : null}
-          </div>
-          <div className="mt-0.5 flex flex-wrap gap-x-3 text-[11px] text-ink/50">
+          </span>
+          <span className="mt-0.5 flex flex-wrap gap-x-3 text-[11px] text-ink/50">
             {item.quantity ? <span>{item.quantity}</span> : null}
             <span title="Estimated waste risk based on category and your history">est. waste risk {riskPct}%</span>
             {restock ? (
@@ -135,15 +132,17 @@ function ItemRow({
                   : `restock in ~${Math.round(restock.daysUntilNext)}d`}
               </span>
             ) : null}
-          </div>
-        </button>
+          </span>
+        </span>
+      </button>
 
-        <div className="relative flex shrink-0 items-center gap-1.5">
+      <div className="mt-2 flex items-center justify-end gap-1.5 border-t border-ink/8 pt-2">
+        <div className="relative flex w-full items-center justify-end gap-1.5">
           <button
             type="button"
             disabled={busy}
             onClick={() => void act(() => resolveItem(item.id, "consumed"))}
-            className="btn !min-h-10 !px-2.5 bg-fresh/12 text-[12px] text-fresh"
+            className="btn !min-h-10 flex-1 bg-fresh/12 text-[12px] text-fresh"
           >
             Used it
           </button>
@@ -151,7 +150,7 @@ function ItemRow({
             type="button"
             disabled={busy}
             onClick={() => void act(() => resolveItem(item.id, "wasted"))}
-            className="btn !min-h-10 !px-2.5 bg-risk/12 text-[12px] text-risk"
+            className="btn !min-h-10 flex-1 bg-risk/12 text-[12px] text-risk"
           >
             Tossed it
           </button>
